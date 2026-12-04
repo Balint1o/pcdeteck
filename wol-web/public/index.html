@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1118" />
+  <title>Wake-on-LAN • Gép bekapcsolása</title>
+  <style>
+    :root {
+      --bg: #0b1118;
+      --bg-elevated: #121a24;
+      --bg-card: #16202c;
+      --bg-input: #0e151e;
+      --border: #253344;
+      --border-strong: #32465d;
+      --text: #eef4fb;
+      --text-muted: #93a7be;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --accent-glow: rgba(16, 185, 129, 0.22);
+      --blue: #38bdf8;
+      --amber: #f59e0b;
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font);
+      background:
+        radial-gradient(900px 420px at 15% -10%, rgba(16, 185, 129, 0.12), transparent 60%),
+        radial-gradient(700px 380px at 90% 0%, rgba(56, 189, 248, 0.08), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px 16px 64px;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.25), rgba(56, 189, 248, 0.16));
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      display: grid;
+      place-items: center;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: 0.92rem;
+      transition: transform 0.08s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #042217;
+      padding: 10px 16px;
+      box-shadow: 0 6px 20px var(--accent-glow);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #22c58e;
+    }
+
+    .btn-secondary {
+      background: var(--bg-elevated);
+      color: var(--text);
+      border-color: var(--border);
+      padding: 10px 14px;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      border-color: var(--border-strong);
+      background: #1a2533;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+      padding: 8px 10px;
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.25);
+      padding: 8px 12px;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: rgba(239, 68, 68, 0.22);
+    }
+
+    .network-banner {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .network-banner-info {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .network-banner-info strong {
+      color: var(--text);
+      display: block;
+      margin-bottom: 4px;
+      font-size: 0.92rem;
+    }
+
+    .url-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .url-chip {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--blue);
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .url-chip:hover {
+      border-color: var(--blue);
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 22px 0 12px;
+    }
+
+    .section-title h2 {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .devices-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 14px;
+    }
+
+    .device-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: border-color 0.2s ease;
+    }
+
+    .device-card:hover {
+      border-color: var(--border-strong);
+    }
+
+    .device-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .device-name {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 700;
+      word-break: break-word;
+    }
+
+    .device-note {
+      margin: 3px 0 0;
+      font-size: 0.83rem;
+      color: var(--text-muted);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.12);
+      color: var(--text-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .status-pill.online {
+      background: rgba(16, 185, 129, 0.14);
+      color: #34d399;
+    }
+
+    .status-pill.offline {
+      background: rgba(245, 158, 11, 0.12);
+      color: #fbbf24;
+    }
+
+    .device-meta {
+      background: var(--bg-input);
+      border: 1px solid rgba(37, 51, 68, 0.7);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: grid;
+      gap: 5px;
+      font-size: 0.82rem;
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .meta-row span:first-child {
+      color: var(--text-muted);
+    }
+
+    .meta-row code {
+      font-family: var(--mono);
+      color: var(--text);
+      font-size: 0.8rem;
+    }
+
+    .wake-btn {
+      width: 100%;
+      padding: 13px 16px;
+      font-size: 1rem;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #032116;
+      font-weight: 700;
+      box-shadow: 0 8px 22px rgba(16, 185, 129, 0.24);
+    }
+
+    .wake-btn:hover:not(:disabled) {
+      background: linear-gradient(135deg, #34d399, #10b981);
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      border-top: 1px solid rgba(37, 51, 68, 0.7);
+      padding-top: 10px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .card-footer-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .empty-state {
+      background: var(--bg-card);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+      padding: 34px 20px;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    .empty-state h3 {
+      margin: 0 0 8px;
+      color: var(--text);
+      font-size: 1.05rem;
+    }
+
+    .empty-state p {
+      margin: 0 0 18px;
+      font-size: 0.9rem;
+    }
+
+    .panel {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-top: 22px;
+    }
+
+    .panel h3 {
+      margin: 0 0 12px;
+      font-size: 1rem;
+    }
+
+    .quick-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 10px;
+      align-items: end;
+    }
+
+    @media (max-width: 640px) {
+      .quick-form {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .field input, .field select {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      padding: 10px 12px;
+      font-size: 0.94rem;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .field input:focus, .field select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+    }
+
+    .field-hint {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    details.guide {
+      margin-top: 18px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+    }
+
+    details.guide summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    details.guide .guide-body {
+      margin-top: 12px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      display: grid;
+      gap: 10px;
+    }
+
+    details.guide ul {
+      margin: 4px 0 0 18px;
+      padding: 0;
+    }
+
+    details.guide li {
+      margin-bottom: 6px;
+    }
+
+    details.guide code {
+      font-family: var(--mono);
+      background: var(--bg-input);
+      padding: 2px 6px;
+      border-radius: 6px;
+      color: var(--blue);
+      font-size: 0.82rem;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 8, 14, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 500px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .modal-header h3 {
+      margin: 0;
+      font-size: 1.12rem;
+    }
+
+    .modal-form {
+      display: grid;
+      gap: 14px;
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 120px;
+      gap: 10px;
+    }
+
+    @media (max-width: 480px) {
+      .form-row-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .discover-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .discover-list {
+      display: grid;
+      gap: 6px;
+      margin-top: 10px;
+      max-height: 160px;
+      overflow-y: auto;
+    }
+
+    .discover-item {
+      width: 100%;
+      justify-content: space-between;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 10px;
+      font-size: 0.82rem;
+      font-family: var(--mono);
+    }
+
+    .discover-item:hover {
+      border-color: var(--accent);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(20px);
+      background: #1a2736;
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 200;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast.success {
+      border-color: rgba(16, 185, 129, 0.5);
+    }
+
+    .toast.error {
+      border-color: rgba(239, 68, 68, 0.55);
+      color: #fecaca;
+    }
+
+    /* PIN screen */
+    .pin-gate {
+      max-width: 380px;
+      margin: 60px auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      text-align: center;
+      display: none;
+    }
+
+    .pin-gate.open {
+      display: block;
+    }
+
+    .pin-gate h2 {
+      margin: 0 0 8px;
+    }
+
+    .pin-gate p {
+      margin: 0 0 16px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <div id="pinGate" class="pin-gate">
+    <h2>PIN-kód szükséges</h2>
+    <p>Add meg a szerverhez beállított <code>WOL_PIN</code> kódot a folytatáshoz.</p>
+    <form id="pinForm" class="modal-form">
+      <div class="field">
+        <input id="pinInput" type="password" inputmode="numeric" placeholder="PIN-kód" autocomplete="current-password" required />
+      </div>
+      <button type="submit" class="btn-primary">Belépés</button>
+    </form>
+  </div>
+
+  <div id="app" class="container" style="display: none;">
+    <header>
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path>
+            <line x1="12" y1="2" x2="12" y2="12"></line>
+          </svg>
+        </div>
+        <div>
+          <h1>Wake-on-LAN Vezérlő</h1>
+          <p>Ugyanazon a Wi-Fi / helyi hálózaton lévő gépek távoli bekapcsolása</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="refreshStatusBtn" class="btn-secondary" type="button">Állapot frissítése</button>
+        <button id="addDeviceBtn" class="btn-primary" type="button">+ Új gép hozzáadása</button>
+      </div>
+    </header>
+
+    <div class="network-banner">
+      <div class="network-banner-info">
+        <strong>Elérés telefonról vagy másik eszközről ugyanazon a Wi-Fi-n:</strong>
+        <span>Nyisd meg a böngészőben az alábbi címek egyikét (koppints a másoláshoz):</span>
+        <div id="urlChips" class="url-chips"></div>
+      </div>
+    </div>
+
+    <div class="section-title">
+      <h2>Mentett gépek</h2>
+      <span id="deviceCount" style="font-size: 0.84rem; color: var(--text-muted);">0 gép</span>
+    </div>
+
+    <div id="devicesContainer"></div>
+
+    <section class="panel">
+      <h3>Gyors ébresztés (mentés nélkül)</h3>
+      <form id="quickWakeForm" class="quick-form">
+        <div class="field">
+          <label for="quickMac">Cél gép MAC-címe</label>
+          <input id="quickMac" type="text" placeholder="AA:BB:CC:DD:EE:FF" required />
+        </div>
+        <div class="field">
+          <label for="quickBroadcast">Broadcast IP (opcionális)</label>
+          <input id="quickBroadcast" type="text" placeholder="auto (pl. 192.168.1.255)" value="auto" />
+        </div>
+        <button type="submit" class="btn-primary">Bekapcsolás</button>
+      </form>
+    </section>
+
+    <details class="guide">
+      <summary>Fontos tudnivalók és beállítási útmutató (BIOS / Windows / Wi-Fi)</summary>
+      <div class="guide-body">
+        <div>
+          <strong>1. Hol fusson ez a weboldal?</strong>
+          <p style="margin: 4px 0 0;">
+            A böngészők biztonsági okokból nem tudnak közvetlenül nyers UDP Magic Packetet küldeni, és egy kikapcsolt gép saját maga nem tudja futtatni ezt a weboldalt.
+            Futtasd ezt a Node.js szervert egy <strong>folyamatosan bekapcsolt eszközön ugyanazon a Wi-Fi/LAN hálózaton</strong> (pl. Raspberry Pi, mini PC, NAS, router, vagy akár egy Android telefonon Termux-ban).
+          </p>
+        </div>
+        <div>
+          <strong>2. Cél gép beállítása (hogy tényleg bekapcsoljon):</strong>
+          <ul>
+            <li><strong>BIOS / UEFI:</strong> Kapcsold be a <code>Wake on LAN</code> / <code>Power On By PCI-E/PCI</code> opciót, és kapcsold ki az <code>ErP Ready</code> / <code>Deep Sleep</code> energiatakarékos módot (különben kikapcsolt állapotban áramtalanítja a hálózati kártyát).</li>
+            <li><strong>Windows hálózati kártya:</strong> Eszközkezelő → Hálózati adapterek → kártyád → Tulajdonságok → <em>Energiagazdálkodás</em>: engedélyezd a <em>„A számítógép felébresztésének engedélyezése”</em> és a <em>„Csak a bűvös csomag...”</em> opciót. <em>Speciális</em> fülön: <code>Wake on Magic Packet = Enabled</code>.</li>
+            <li><strong>Windows Gyorsindítás (Fast Startup):</strong> Ajánlott kikapcsolni (Vezérlőpult → Energiagazdálkodási lehetőségek), mert S5 leállítás helyett hibrid állapotba teheti a kártyát.</li>
+            <li><strong>Kábel vs. Wi-Fi a cél gépen:</strong> A legtöbb asztali gép és laptop Ethernet kábelen támogatja a teljes kikapcsolásból (S5) való ébresztést; a Wi-Fi-s ébresztés (WoWLAN) általában csak alvó állapotból (Modern Standby / S3) és kompatibilis Wi-Fi kártyával működik.</li>
+          </ul>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <!-- Add/Edit Modal -->
+  <div id="deviceModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalTitle">Új gép hozzáadása</h3>
+        <button id="closeModalBtn" class="btn-ghost" type="button" aria-label="Bezárás">✕</button>
+      </div>
+
+      <form id="deviceForm" class="modal-form">
+        <input type="hidden" id="editId" />
+
+        <div class="discover-box">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+            <span style="font-size: 0.84rem; color: var(--text-muted);">Ha a gép most be van kapcsolva, kikeresheted a hálózatból:</span>
+            <button id="discoverBtn" class="btn-secondary" type="button" style="padding: 6px 10px; font-size: 0.82rem;">Eszközök keresése</button>
+          </div>
+          <div id="discoverList" class="discover-list" style="display: none;"></div>
+        </div>
+
+        <div class="field">
+          <label for="devName">Gép neve *</label>
+          <input id="devName" type="text" placeholder="pl. Asztali PC" required />
+        </div>
+
+        <div class="field">
+          <label for="devMac">MAC-cím *</label>
+          <input id="devMac" type="text" placeholder="AA:BB:CC:DD:EE:FF" required />
+          <span class="field-hint">Elfogadott: kettősponttal, kötőjellel vagy egyben (12 hex karakter).</span>
+        </div>
+
+        <div class="field">
+          <label for="devIp">IP-cím (opcionális, állapotjelzéshez)</label>
+          <input id="devIp" type="text" placeholder="pl. 192.168.1.120" />
+          <span class="field-hint">Ha megadod, a felület pinggel ellenőrzi, hogy be van-e kapcsolva.</span>
+        </div>
+
+        <div class="form-row-2">
+          <div class="field">
+            <label for="devBroadcast">Broadcast IP</label>
+            <input id="devBroadcast" type="text" value="auto" placeholder="auto vagy 192.168.1.255" />
+          </div>
+          <div class="field">
+            <label for="devPort">UDP port</label>
+            <input id="devPort" type="number" min="1" max="65535" value="9" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="devNote">Megjegyzés (opcionális)</label>
+          <input id="devNote" type="text" placeholder="pl. Nappali, Ethernet" />
+        </div>
+
+        <div class="modal-actions">
+          <button id="cancelModalBtn" class="btn-secondary" type="button">Mégse</button>
+          <button type="submit" class="btn-primary">Mentés</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const state = {
+      devices: [],
+      statuses: {},
+      info: null,
+      pin: sessionStorage.getItem('wol_pin') || '',
+      checkingStatus: false,
+    };
+
+    const els = {
+      app: document.getElementById('app'),
+      pinGate: document.getElementById('pinGate'),
+      pinForm: document.getElementById('pinForm'),
+      pinInput: document.getElementById('pinInput'),
+      urlChips: document.getElementById('urlChips'),
+      devicesContainer: document.getElementById('devicesContainer'),
+      deviceCount: document.getElementById('deviceCount'),
+      refreshStatusBtn: document.getElementById('refreshStatusBtn'),
+      addDeviceBtn: document.getElementById('addDeviceBtn'),
+      quickWakeForm: document.getElementById('quickWakeForm'),
+      quickMac: document.getElementById('quickMac'),
+      quickBroadcast: document.getElementById('quickBroadcast'),
+      modal: document.getElementById('deviceModal'),
+      modalTitle: document.getElementById('modalTitle'),
+      closeModalBtn: document.getElementById('closeModalBtn'),
+      cancelModalBtn: document.getElementById('cancelModalBtn'),
+      deviceForm: document.getElementById('deviceForm'),
+      editId: document.getElementById('editId'),
+      devName: document.getElementById('devName'),
+      devMac: document.getElementById('devMac'),
+      devIp: document.getElementById('devIp'),
+      devBroadcast: document.getElementById('devBroadcast'),
+      devPort: document.getElementById('devPort'),
+      devNote: document.getElementById('devNote'),
+      discoverBtn: document.getElementById('discoverBtn'),
+      discoverList: document.getElementById('discoverList'),
+      toast: document.getElementById('toast'),
+    };
+
+    let toastTimer = null;
+    function showToast(message, type = 'success') {
+      els.toast.textContent = message;
+      els.toast.className = `toast show ${type}`;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        els.toast.className = 'toast';
+      }, 3600);
+    }
+
+    async function apiFetch(url, options = {}) {
+      const headers = {
+        'Content-Type': 'application/json',
+        ...(options.headers || {}),
+      };
+      if (state.pin) {
+        headers['X-WoL-Pin'] = state.pin;
+      }
+      const res = await fetch(url, { ...options, headers });
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 401) {
+        state.pin = '';
+        sessionStorage.removeItem('wol_pin');
+        showPinGate();
+        throw new Error(data.error || 'PIN-kód szükséges.');
+      }
+      if (!res.ok) {
+        throw new Error(data.error || 'Hiba történt a kérés során.');
+      }
+      return data;
+    }
+
+    function showPinGate() {
+      els.app.style.display = 'none';
+      els.pinGate.classList.add('open');
+      els.pinInput.focus();
+    }
+
+    function showApp() {
+      els.pinGate.classList.remove('open');
+      els.app.style.display = 'block';
+    }
+
+    function formatTime(iso) {
+      if (!iso) return 'Még nem volt';
+      try {
+        return new Intl.DateTimeFormat('hu-HU', {
+          month: 'short',
+          day: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+        }).format(new Date(iso));
+      } catch {
+        return iso;
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function renderNetworkUrls() {
+      if (!state.info) return;
+      const urls = state.info.addresses.map((a) => `http://${a.ip}:${state.info.port}`);
+      if (urls.length === 0) {
+        urls.push(window.location.origin);
+      }
+      els.urlChips.innerHTML = urls
+        .map((url) => `<button type="button" class="url-chip" data-copy="${escapeHtml(url)}">${escapeHtml(url)}</button>`)
+        .join('');
+
+      els.urlChips.querySelectorAll('[data-copy]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const text = btn.getAttribute('data-copy');
+          try {
+            if (navigator.clipboard && window.isSecureContext) {
+              await navigator.clipboard.writeText(text);
+            } else {
+              const ta = document.createElement('textarea');
+              ta.value = text;
+              ta.style.position = 'fixed';
+              ta.style.opacity = '0';
+              document.body.appendChild(ta);
+              ta.select();
+              document.execCommand('copy');
+              document.body.removeChild(ta);
+            }
+            showToast(`Cím másolva: ${text}`);
+          } catch {
+            showToast(`Nyisd meg: ${text}`);
+          }
+        });
+      });
+    }
+
+    function renderDevices() {
+      els.deviceCount.textContent = `${state.devices.length} gép`;
+
+      if (state.devices.length === 0) {
+        els.devicesContainer.innerHTML = `
+          <div class="empty-state">
+            <h3>Még nincs mentett gép</h3>
+            <p>Add hozzá a bekapcsolni kívánt számítógép MAC-címét, vagy keresd meg a helyi hálózaton.</p>
+            <button type="button" class="btn-primary" id="emptyAddBtn">+ Első gép hozzáadása</button>
+          </div>
+        `;
+        document.getElementById('emptyAddBtn').addEventListener('click', () => openModal());
+        return;
+      }
+
+      const grid = document.createElement('div');
+      grid.className = 'devices-grid';
+
+      for (const dev of state.devices) {
+        const statusInfo = state.statuses[dev.id];
+        let statusClass = '';
+        let statusLabel = dev.ip ? 'Ellenőrzés...' : 'Nincs IP megadva';
+        if (statusInfo && dev.ip) {
+          if (statusInfo.online === true) {
+            statusClass = 'online';
+            statusLabel = 'Elérhető (online)';
+          } else if (statusInfo.online === false) {
+            statusClass = 'offline';
+            statusLabel = 'Kikapcsolva / offline';
+          }
+        }
+
+        const card = document.createElement('article');
+        card.className = 'device-card';
+        card.innerHTML = `
+          <div class="device-top">
+            <div>
+              <h3 class="device-name">${escapeHtml(dev.name)}</h3>
+              ${dev.note ? `<p class="device-note">${escapeHtml(dev.note)}</p>` : ''}
+            </div>
+            <span class="status-pill ${statusClass}">
+              <span class="status-dot"></span>
+              ${escapeHtml(statusLabel)}
+            </span>
+          </div>
+
+          <div class="device-meta">
+            <div class="meta-row">
+              <span>MAC-cím</span>
+              <code>${escapeHtml(dev.mac)}</code>
+            </div>
+            <div class="meta-row">
+              <span>IP-cím</span>
+              <code>${dev.ip ? escapeHtml(dev.ip) : '—'}</code>
+            </div>
+            <div class="meta-row">
+              <span>Broadcast / Port</span>
+              <code>${escapeHtml(dev.broadcastIp || 'auto')} : ${escapeHtml(dev.port || 9)}</code>
+            </div>
+          </div>
+
+          <button type="button" class="wake-btn" data-wake="${escapeHtml(dev.id)}">
+            ⚡ Bekapcsolás
+          </button>
+
+          <div class="card-footer">
+            <span>Utolsó ébresztés: ${escapeHtml(formatTime(dev.lastWokenAt))}</span>
+            <div class="card-footer-actions">
+              <button type="button" class="btn-ghost" data-edit="${escapeHtml(dev.id)}" style="padding: 5px 9px; font-size: 0.8rem;">Szerkesztés</button>
+              <button type="button" class="btn-danger" data-delete="${escapeHtml(dev.id)}" style="padding: 5px 9px; font-size: 0.8rem;">Törlés</button>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      }
+
+      els.devicesContainer.innerHTML = '';
+      els.devicesContainer.appendChild(grid);
+
+      grid.querySelectorAll('[data-wake]').forEach((btn) => {
+        btn.addEventListener('click', () => handleWakeDevice(btn.getAttribute('data-wake'), btn));
+      });
+      grid.querySelectorAll('[data-edit]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const dev = state.devices.find((d) => d.id === btn.getAttribute('data-edit'));
+          if (dev) openModal(dev);
+        });
+      });
+      grid.querySelectorAll('[data-delete]').forEach((btn) => {
+        btn.addEventListener('click', () => handleDeleteDevice(btn.getAttribute('data-delete')));
+      });
+    }
+
+    async function loadDevices() {
+      const data = await apiFetch('/api/devices');
+      state.devices = data.devices || [];
+      renderDevices();
+    }
+
+    async function refreshStatuses() {
+      if (state.checkingStatus || state.devices.length === 0) return;
+      state.checkingStatus = true;
+      els.refreshStatusBtn.disabled = true;
+      els.refreshStatusBtn.textContent = 'Ellenőrzés...';
+      try {
+        const data = await apiFetch('/api/devices/status');
+        state.statuses = data.statuses || {};
+        renderDevices();
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        state.checkingStatus = false;
+        els.refreshStatusBtn.disabled = false;
+        els.refreshStatusBtn.textContent = 'Állapot frissítése';
+      }
+    }
+
+    async function handleWakeDevice(id, btn) {
+      const origText = btn.innerHTML;
+      btn.disabled = true;
+      btn.textContent = 'Küldés...';
+      try {
+        const data = await apiFetch(`/api/wake/${encodeURIComponent(id)}`, { method: 'POST' });
+        const idx = state.devices.findIndex((d) => d.id === id);
+        if (idx !== -1 && data.device) {
+          state.devices[idx] = data.device;
+        }
+        renderDevices();
+        showToast(`Magic Packet elküldve (${data.result.targets.join(', ')})`);
+        setTimeout(() => refreshStatuses(), 4000);
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = origText;
+      }
+    }
+
+    async function handleDeleteDevice(id) {
+      const dev = state.devices.find((d) => d.id === id);
+      if (!dev) return;
+      if (!window.confirm(`Biztosan törlöd a(z) „${dev.name}” gépet?`)) return;
+      try {
+        await apiFetch(`/api/devices/${encodeURIComponent(id)}`, { method: 'DELETE' });
+        state.devices = state.devices.filter((d) => d.id !== id);
+        renderDevices();
+        showToast('Gép törölve.');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    function openModal(device = null) {
+      els.discoverList.style.display = 'none';
+      els.discoverList.innerHTML = '';
+
+      if (device) {
+        els.modalTitle.textContent = 'Gép szerkesztése';
+        els.editId.value = device.id;
+        els.devName.value = device.name;
+        els.devMac.value = device.mac;
+        els.devIp.value = device.ip || '';
+        els.devBroadcast.value = device.broadcastIp || 'auto';
+        els.devPort.value = device.port || 9;
+        els.devNote.value = device.note || '';
+      } else {
+        els.modalTitle.textContent = 'Új gép hozzáadása';
+        els.editId.value = '';
+        els.devName.value = '';
+        els.devMac.value = '';
+        els.devIp.value = '';
+        els.devBroadcast.value = 'auto';
+        els.devPort.value = '9';
+        els.devNote.value = '';
+      }
+
+      els.modal.classList.add('open');
+      els.devName.focus();
+    }
+
+    function closeModal() {
+      els.modal.classList.remove('open');
+    }
+
+    els.addDeviceBtn.addEventListener('click', () => openModal());
+    els.closeModalBtn.addEventListener('click', closeModal);
+    els.cancelModalBtn.addEventListener('click', closeModal);
+    els.modal.addEventListener('click', (e) => {
+      if (e.target === els.modal) closeModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && els.modal.classList.contains('open')) {
+        closeModal();
+      }
+    });
+
+    els.discoverBtn.addEventListener('click', async () => {
+      els.discoverBtn.disabled = true;
+      els.discoverBtn.textContent = 'Keresés...';
+      try {
+        const data = await apiFetch('/api/discover');
+        const list = data.devices || [];
+        els.discoverList.style.display = 'grid';
+        if (list.length === 0) {
+          els.discoverList.innerHTML = '<span style="font-size:0.82rem; color: var(--text-muted);">Nem található eszköz az ARP táblában.</span>';
+          return;
+        }
+        els.discoverList.innerHTML = list
+          .map(
+            (item) => `
+              <button type="button" class="discover-item" data-ip="${escapeHtml(item.ip)}" data-mac="${escapeHtml(item.mac)}">
+                <span>${escapeHtml(item.ip)}</span>
+                <span>${escapeHtml(item.mac)}</span>
+              </button>
+            `
+          )
+          .join('');
+        els.discoverList.querySelectorAll('.discover-item').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            els.devIp.value = btn.getAttribute('data-ip');
+            els.devMac.value = btn.getAttribute('data-mac');
+            if (!els.devName.value.trim()) {
+              els.devName.value = `Gép (${btn.getAttribute('data-ip')})`;
+            }
+            showToast('IP és MAC kitöltve a listából.');
+          });
+        });
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        els.discoverBtn.disabled = false;
+        els.discoverBtn.textContent = 'Eszközök keresése';
+      }
+    });
+
+    els.deviceForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = els.editId.value.trim();
+      const payload = {
+        name: els.devName.value.trim(),
+        mac: els.devMac.value.trim(),
+        ip: els.devIp.value.trim(),
+        broadcastIp: els.devBroadcast.value.trim() || 'auto',
+        port: Number(els.devPort.value) || 9,
+        note: els.devNote.value.trim(),
+      };
+
+      try {
+        if (id) {
+          await apiFetch(`/api/devices/${encodeURIComponent(id)}`, {
+            method: 'PUT',
+            body: JSON.stringify(payload),
+          });
+          showToast('Gép frissítve.');
+        } else {
+          await apiFetch('/api/devices', {
+            method: 'POST',
+            body: JSON.stringify(payload),
+          });
+          showToast('Gép mentve.');
+        }
+        closeModal();
+        await loadDevices();
+        refreshStatuses();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    });
+
+    els.quickWakeForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const data = await apiFetch('/api/wake', {
+          method: 'POST',
+          body: JSON.stringify({
+            mac: els.quickMac.value.trim(),
+            broadcastIp: els.quickBroadcast.value.trim() || 'auto',
+            port: 9,
+          }),
+        });
+        showToast(`Magic Packet elküldve (${data.result.mac} → ${data.result.targets.join(', ')})`);
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    });
+
+    els.refreshStatusBtn.addEventListener('click', refreshStatuses);
+
+    els.pinForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const pin = els.pinInput.value;
+      try {
+        const res = await fetch('/api/auth/verify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ pin }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || 'Hibás PIN-kód.');
+        }
+        state.pin = pin;
+        sessionStorage.setItem('wol_pin', pin);
+        els.pinInput.value = '';
+        await startApp();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    });
+
+    async function startApp() {
+      showApp();
+      renderNetworkUrls();
+      await loadDevices();
+      refreshStatuses();
+    }
+
+    async function init() {
+      try {
+        const res = await fetch('/api/info');
+        state.info = await res.json();
+        if (state.info.pinRequired && !state.pin) {
+          showPinGate();
+          return;
+        }
+        await startApp();
+      } catch (err) {
+        showToast('Nem sikerült csatlakozni a szerverhez.', 'error');
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
